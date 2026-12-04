@@ -1,0 +1,425 @@
+<!doctype html>
+<html lang="km">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Happy Birthday My Love 💖</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Kantumruy+Pro:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,600;1,500&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <!-- ផ្ទាំងកាំជ្រួចបាញ់អបអរសាទរ -->
+    <canvas
+      id="fireworksCanvas"
+      class="fireworks-canvas"
+      aria-hidden="true"
+    ></canvas>
+
+    <!-- ផ្ទាំងបេះដូងអណ្តែតខាងក្រោយ -->
+    <div id="floatingHearts" class="floating-hearts" aria-hidden="true"></div>
+
+    <!-- ផ្ទាំងគ្រប់គ្រងភ្លេង Romantic: បិទ/បើក, សម្លេង, ដាក់ភ្លេងផ្ទាល់ -->
+    <div class="music-dock" id="musicDock">
+      <button
+        type="button"
+        id="musicToggleBtn"
+        class="music-float-btn"
+        title="បិទ/បើកភ្លេង Romantic"
+      >
+        🎶
+      </button>
+      <label class="music-vol" title="កម្រិតសម្លេង">
+        <span aria-hidden="true">🔈</span>
+        <input
+          type="range"
+          id="musicVolume"
+          min="0"
+          max="100"
+          value="22"
+          aria-label="កម្រិតសម្លេងភ្លេង"
+        />
+      </label>
+      <button
+        type="button"
+        id="musicPickBtn"
+        class="music-pick-btn"
+        title="ដាក់ភ្លេងតាមបេះដូងអូន"
+      >
+        📁
+      </button>
+      <input type="file" id="musicFileInput" accept="audio/*" hidden />
+    </div>
+    <!-- ភ្លេង Romantic៖ ដាក់ File ឈ្មោះ romantic.mp3 ក្នុង Folder តែមួយ ឬចុច "ដាក់ភ្លេងខ្លួនឯង" -->
+    <audio id="customRomanticAudio" loop preload="auto">
+      <source id="customRomanticSource" src="1.mp3" type="audio/mpeg" />
+    </audio>
+
+    <!-- ដំណាក់កាលទី ០ (មុនចូល Birthday)៖ អូសទាញព្រួញបាញ់បេះដូង -> កាំជ្រួច -> Happy Birthday -->
+    <section id="stageArrow" class="stage arrow-stage active">
+      <div class="arrow-scene" id="arrowScene">
+        <div class="arrow-hearts-burst" id="arrowHeartsBurst"></div>
+
+        <!-- ប្រអប់អន្តរកម្មអូសទាញ និងលែងដើម្បីបាញ់ព្រួញ -->
+        <div id="archeryInteractiveBox" class="archery-interactive-box">
+          <div id="pullPrompt" class="pull-prompt">
+            🏹 <strong>អូសថយក្រោយ</strong> លើព្រួញ រួច
+            <strong>លែង</strong>បាញ់បេះដូងពីវៗ!
+          </div>
+
+          <!-- ធ្នូ និងព្រួញអាចទាញបាញ់បាន -->
+          <svg
+            id="bowSvg"
+            class="bow-svg"
+            viewBox="0 0 240 240"
+            aria-label="ធ្នូ និងព្រួញ"
+          >
+            <defs>
+              <linearGradient id="bowWood" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#f6bd60" />
+                <stop offset="55%" stop-color="#c98a3a" />
+                <stop offset="100%" stop-color="#7f4f24" />
+              </linearGradient>
+            </defs>
+            <!-- ដងធ្នូ -->
+            <path
+              id="bowArc"
+              d="M 55 32 C 138 78, 138 162, 55 208"
+              fill="none"
+              stroke="url(#bowWood)"
+              stroke-width="10"
+              stroke-linecap="round"
+            />
+            <!-- ខ្សែធ្នូ (ផ្លាស់ប្តូរតាមការទាញក្នុង JS) -->
+            <polyline
+              id="bowString"
+              points="55,32 55,120 55,208"
+              fill="none"
+              stroke="#ffe8d6"
+              stroke-width="3"
+              stroke-linecap="round"
+            />
+            <!-- កូនព្រួញ (ផ្លាស់ទីតាមការទាញ និងហោះពេលលែង) -->
+            <g id="arrowGroup" class="arrow-draggable" style="cursor: grab">
+              <line
+                id="arrowShaft"
+                x1="35"
+                y1="120"
+                x2="148"
+                y2="120"
+                stroke="#ffd166"
+                stroke-width="5"
+                stroke-linecap="round"
+              />
+              <polygon
+                id="arrowHead"
+                points="164,120 138,108 143,120 138,132"
+                fill="#ff5d8f"
+              />
+              <polygon
+                id="arrowTail"
+                points="35,120 18,110 25,120 18,130"
+                fill="#ffc2d1"
+              />
+              <circle
+                id="pullHandle"
+                cx="55"
+                cy="120"
+                r="14"
+                fill="rgba(255, 209, 102, 0.25)"
+                stroke="#ffd166"
+                stroke-width="2"
+                stroke-dasharray="3 2"
+              />
+            </g>
+          </svg>
+
+          <!-- បេះដូងពណ៌ផ្កាឈូកគោលដៅ -->
+           <div id="targetHeart" class="target-heart has-photo" title="បាញ់ព្រួញឱ្យចំបេះដូងនេះ!">
+             <img src="e.jpg" alt="រូបអូន" />
+            </div>
+          <div id="powerMeterWrap" class="power-meter-wrap">
+            <div id="powerMeterFill" class="power-meter-fill"></div>
+          </div>
+        </div>
+
+        <!-- លទ្ធផលបន្ទាប់ពីព្រួញបាញ់ចំបេះដូង៖ កាំជ្រួចផ្ទុះ + Happy Birthday + នំខេកនិងទៀន -->
+        <div id="arrowRevealBox" class="arrow-reveal-box">
+          <div
+            class="celebration-cake-wrap"
+            id="introCelebrationCake"
+            title="ចុចដើម្បីបាញ់កាំជ្រួចបន្ថែម"
+          >
+            <div class="candles-row">
+              <span class="candle-unit"><i class="flame">🔥</i><b>🕯️</b></span>
+              <span class="candle-unit tall"
+                ><i class="flame">🔥</i><b>🕯️</b></span
+              >
+              <span class="candle-unit"><i class="flame">🔥</i><b>🕯️</b></span>
+            </div>
+            <div class="layered-cake-svg">
+              <div class="cake-tier top-tier"></div>
+              <div class="cake-tier bottom-tier"></div>
+              <div class="cake-plate"></div>
+            </div>
+          </div>
+
+          <h2 class="reveal-script">Happy Birthday</h2>
+          <p class="reveal-sub">
+            🎉 ព្រួញបាញ់ចំបេះដូងហើយ🤗! រីករាយថ្ងៃកំណើត! 🎆💖
+          </p>
+
+          <div class="arrow-actions">
+            <button type="button" id="replayArrowBtn" class="ghost-btn">
+              🏹 ទាញបាញ់ម្តងទៀត
+            </button>
+            <button type="button" id="burstFireworksBtn" class="ghost-btn">
+              🎆 បាញ់កាំជ្រួច
+            </button>
+            <button type="button" id="continueFromArrowBtn" class="primary-btn">
+              បន្តទៅកាន់កាដូ 🎁
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ដំណាក់កាលទី ១៖ Happy Birthday My Love -->
+    <section id="stageIntro" class="stage">
+      <div class="card intro-card">
+        <div class="crown-badge">🎂 SPECIAL DAY 🎂</div>
+        <div class="big-heart-pulse">💖</div>
+        <h1 class="script-title">Happy Birthday My Love</h1>
+        <h2 class="khmer-subtitle">រីករាយថ្ងៃកំណើតសំណព្វចិត្តរបស់បង</h2>
+        <p id="introRecipient" class="recipient-tag">ជូនចំពោះ៖ អូនKiww</p>
+        <p class="intro-desc">
+          ថ្ងៃនេះជាថ្ងៃដ៏ពិសេសបំផុត បងមានកាដូសម្ងាត់មួយចង់ជូនអូន។
+          ចុចខាងក្រោមដើម្បីបើកមើលណា!
+        </p>
+        <button id="goToPasscodeBtn" class="primary-btn">
+          បើកកាដូរបស់អូន 💌
+        </button>
+      </div>
+    </section>
+
+    <!-- ដំណាក់កាលទី ២៖ Password Login (ត្រូវតែ 2012) -->
+    <section id="stagePasscode" class="stage">
+      <div class="card passcode-card">
+        <div class="love-code-banner">
+          <span class="banner-script">Love Code Surprise</span>
+          <small
+            >បញ្ចូលលេខកូដសម្ងាត់ ៤ ខ្ទង់ដើម្បីបើកកាដូ
+            (ថ្ងែពិសេសរបស់អូន)🔒</small
+          >
+        </div>
+
+        <div class="passcode-layout">
+          <div class="heart-photos-box">
+            <div class="heart-frame left-heart">
+              <img id="photoLeft" src="e.jpg" alt="រូបភាពទី ១" />
+            </div>
+            <div class="heart-frame right-heart">
+              <img id="photoRight" src="f.jpg" alt="រូបភាពទី ២" />
+            </div>
+          </div>
+
+          <div class="keypad-box">
+            <p class="keypad-title">Enter our secret code</p>
+            <div id="pinIndicators" class="pin-hearts">
+              <span class="pin-dot">♡</span>
+              <span class="pin-dot">♡</span>
+              <span class="pin-dot">♡</span>
+              <span class="pin-dot">♡</span>
+            </div>
+            <p id="passcodeHint" class="passcode-hint">
+              បញ្ចូលលេខកូដសម្ងាត់ ៤ ខ្ទង់ដើម្បីបើកកាដូ 🔒
+            </p>
+
+            <div class="keypad-grid">
+              <button type="button" class="key-btn" data-key="1">1</button>
+              <button type="button" class="key-btn" data-key="2">2</button>
+              <button type="button" class="key-btn" data-key="3">3</button>
+              <button type="button" class="key-btn" data-key="4">4</button>
+              <button type="button" class="key-btn" data-key="5">5</button>
+              <button type="button" class="key-btn" data-key="6">6</button>
+              <button type="button" class="key-btn" data-key="7">7</button>
+              <button type="button" class="key-btn" data-key="8">8</button>
+              <button type="button" class="key-btn" data-key="9">9</button>
+              <button
+                type="button"
+                class="key-btn action-key"
+                data-action="clear"
+              >
+                ⌫
+              </button>
+              <button type="button" class="key-btn" data-key="0">0</button>
+              <button
+                type="button"
+                class="key-btn heart-submit-key"
+                data-action="unlock"
+              >
+                ♥
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ដំណាក់កាលទី ៣៖ Wish, Music (២ វីដេអូពី PC) និង Album រូបភាព -->
+    <main id="stageMain" class="stage">
+      <div class="main-wrapper">
+        <header class="main-header">
+          <span class="mini-tag">✨ Unlocked With Love ✨</span>
+          <h1 class="script-title small">
+            Happy Birthday, <span id="headerName">អូនសម្លាញ់</span>
+          </h1>
+          <nav class="tab-nav" role="tablist">
+            <button class="tab-btn active" data-tab="tabWish">
+              💌 Wish (ពាក្យជូនពរ)
+            </button>
+            <button class="tab-btn" data-tab="tabMusic">
+              🎬 Music Video (បទចម្រៀង)
+            </button>
+            <button class="tab-btn" data-tab="tabAlbum">
+              📸 Album (អាល់ប៊ុមរូបភាព)
+            </button>
+          </nav>
+        </header>
+
+        <!-- ផ្នែកទី ១៖ WISH -->
+        <section id="tabWish" class="tab-panel active">
+          <div class="card wish-card">
+            <div class="cake-box" id="cakeBox" title="ចុចដើម្បីផ្លុំទៀន">
+              <div class="candle-flame" id="candleFlame">🔥</div>
+              <div class="cake-emoji">🎂</div>
+              <small id="candleStatus">ចុចលើនំខេកដើម្បីផ្លុំទៀនបួងសួង!</small>
+            </div>
+
+            <div class="letter-paper">
+              <h3 class="letter-heading">ជូនចំពោះមនុស្សពិសេសរបស់បង ❤️</h3>
+              <p id="wishMessage" class="letter-body">
+                រីករាយថ្ងៃកំណើតណាម្ចាស់ចិត្តបង! 🎂✨ សូមជូនពរឱ្យអូនមានសុខភាពល្អ
+                សម្រស់កាន់តែស្រស់ស្អាត ជោគជ័យគ្រប់ភារកិច្ច
+                និងមានស្នាមញញឹមជារៀងរាល់ថ្ងៃ។
+                អរគុណដែលបានធ្វើបងស្គាល់មនុស្សល្អដូចជាអូន
+                ហើយធ្វើគ្រប់យ៉ាងនេះដើម្បីក្តីសុខ និងស្នាមញញឹមរបស់អូន
+                ហើយបងក៏ពោរពេញដោយក្តីសុខដូចគ្នា
+                ហើយបងក៏មានកាដូបន្តិចបន្តួចដែលបងជ្រើសវាដោយសេចក្តីស្រលាញ់របស់បង
+                សង្ឃឹមថាអូននឹងស្រលាញ់ពេញចិត្តវាណា😻។​ បងស្រឡាញ់អូនKiww Kiww Muah
+                MUAH😘💋!
+              </p>
+              <p id="wishSender" class="letter-sign">
+                ពីមនុស្សដែលស្រឡាញ់អូនជាងគេ 💕
+              </p>
+            </div>
+
+            <button id="loveBurstBtn" class="primary-btn">
+              បាញ់បេះដូង និងកាំជ្រួច 💖🎆
+            </button>
+          </div>
+        </section>
+
+        <!-- ផ្នែកទី ២៖ MUSIC (២ វីដេអូផ្ទាល់ពី PC) -->
+        <section id="tabMusic" class="tab-panel">
+          <div class="card music-card">
+            <div class="music-header">
+              <div class="vinyl-badge" id="vinylBadge">🎵</div>
+              <div>
+                <h3 id="songTitleDisplay">បទចម្រៀងពិសេសសម្រាប់អូន 💖</h3>
+                <p id="songSubtitleDisplay">
+                  ចុច Play ដើម្បីទស្សនា និងស្តាប់បទចម្រៀង
+                </p>
+              </div>
+            </div>
+
+            <div class="video-player-container">
+              <video
+                id="musicVideoPlayer"
+                controls
+                playsinline
+                preload="metadata"
+              >
+                <source id="musicVideoSource" src="1.mp4" type="video/mp4" />
+                កម្មវិធីរុករករបស់អ្នកមិនគាំទ្រការចាក់វីដេអូទេ។
+              </video>
+              <iframe
+                id="youtubePlayer"
+                class="hidden"
+                src=""
+                title="YouTube Music Video"
+                frameborder="0"
+                allow="
+                  accelerometer;
+                  autoplay;
+                  clipboard-write;
+                  encrypted-media;
+                  gyroscope;
+                  picture-in-picture;
+                "
+                allowfullscreen
+              >
+              </iframe>
+            </div>
+
+            <div class="playlist-section">
+              <h4>បញ្ជីវីដេអូចម្រៀង (២ បទ)</h4>
+              <div id="videoPlaylist" class="playlist-list"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ផ្នែកទី ៣៖ ALBUM រូបភាព -->
+        <section id="tabAlbum" class="tab-panel">
+          <div class="card album-card">
+            <div class="album-top">
+              <div>
+                <h3>អាល់ប៊ុមអនុស្សាវរីយ៍របស់អូន 📸</h3>
+                <p>ចុចលើរូបភាពអូនឱ្យមើលទៅកាន់តែច្បាស់Aiក៏មិនAi</p>
+              </div>
+              <input
+                type="file"
+                id="addAlbumPhotoInput"
+                accept="image/*"
+                multiple
+                hidden
+              />
+            </div>
+
+            <div id="albumGrid" class="album-grid"></div>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <!-- ផ្ទាំងមើលរូបភាពធំ (Lightbox) -->
+    <div id="lightboxModal" class="modal hidden">
+      <div class="lightbox-content">
+        <button id="closeLightboxBtn" class="close-modal-btn">✕</button>
+        <img id="lightboxImg" src="" alt="រូបភាពអនុស្សាវរីយ៍" />
+        <p id="lightboxCaption"></p>
+      </div>
+    </div>
+    <!-- ផ្ទាំង Animation Cute Cute, Cake, Heart ពេញអេក្រង់គ្រប់ Page -->
+    <div
+      id="cuteFullScreenBg"
+      class="cute-fullscreen-bg"
+      aria-hidden="true"
+    ></div>
+    <!-- Background ទី ៣៖ រូបភាពតូចៗរបស់អ្នកជាច្រើន + ពន្លឺ Bokeh -->
+    <!-- Background រូបភាពធំៗជាច្រើនរបស់អ្នក ពេញអេក្រង់ -->
+    <div
+      id="bigPhotoBgLayer"
+      class="big-photo-bg-layer"
+      aria-hidden="true"
+    ></div>
+    <!-- ប៊ូតុងជ្រើសរើសរូបភាពធំៗរបស់អ្នកដាក់ Background -->
+
+    <script src="script.js"></script>
+    <script src="cute-decor.js"></script>
+  </body>
+</html>
